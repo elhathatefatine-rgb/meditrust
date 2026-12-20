@@ -22,11 +22,15 @@ def fgsm_perturb(model, x, y, eps):
     delta = (delta + 1.25 * e * grad.sign()).clamp(-e, e).detach()
     return (x + delta).clamp(-1, 1)
 
-def local_train(model, loader, epochs, lr, adv_eps=0):
+def local_train(model, loader, epochs, lr, adv_eps=0, max_steps=0):
     model.train()
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-2)
+    steps = 0
     for _ in range(epochs):
         for x, y in loader:
+            if max_steps and steps >= max_steps:
+                return
+            steps += 1
             x, y = x.to(dev), y.squeeze(1).long().to(dev)
             if adv_eps > 0:
                 x = torch.cat([x, fgsm_perturb(model, x, y, adv_eps)]); y = torch.cat([y, y])
@@ -62,7 +66,7 @@ def main(a):
         states, sizes = [], []
         for p, ld in zip(parts, loaders):
             local = copy.deepcopy(glob)
-            local_train(local, ld, a.local_epochs, a.lr, a.adv_eps)
+            local_train(local, ld, a.local_epochs, a.lr, a.adv_eps, a.max_steps)
             states.append({k: v.detach().cpu().clone() for k, v in local.state_dict().items()})
             sizes.append(len(p)); del local
         glob.load_state_dict(fedavg(states, sizes))
@@ -71,8 +75,7 @@ def main(a):
 
     res = evaluate(glob, test)
     print("TEST", res)
-    tag = f"k{a.clients}_a{a.alpha}" + (f"_adv{a.adv_eps:g}" if a.adv_eps else "") + (f"_s{a.seed}" if a.seed else "")
-    torch.save(glob.state_dict(), f"checkpoints/fed_{tag}.pt")
+    tag = f"k{a.clients}_a{a.alpha}" + (f"_adv{a.adv_eps:g}" if a.adv_eps else "") + (f"_{a.tag}" if a.tag else "") + (f"_s{a.seed}" if a.seed else "")
     torch.save(glob.state_dict(), f"checkpoints/fed_{tag}.pt")
     json.dump({"config": vars(a), "client_class_counts": counts, "rounds": log, "test": res},
               open(f"results/fed_{tag}.json", "w"), indent=2)
@@ -89,5 +92,7 @@ if __name__ == "__main__":
     p.add_argument("--bs", type=int, default=64)
     p.add_argument("--adv_eps", type=float, default=0)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--max_steps", type=int, default=0, help="pas d'optimisation max par client et par round (0 = epoque complete)")
+    p.add_argument("--tag", default="", help="suffixe du nom de sortie (controles)")
 
     main(p.parse_args())
