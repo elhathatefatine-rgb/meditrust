@@ -1,0 +1,23 @@
+{
+  "source": "Recopi\u00e9 du journal d'ex\u00e9cution Colab (JSON d'origine non sauvegard\u00e9 : Drive non mont\u00e9). Valeurs de test du journal, validation = derni\u00e8re ligne de round (40 batchs).",
+  "config": {
+    "model": "vit",
+    "clients": 1,
+    "alpha": 0.5,
+    "rounds": 8,
+    "local_epochs": 1,
+    "n_total": 20000,
+    "lr": 3e-05,
+    "bs": 64,
+    "adv_eps": 0,
+    "seed": 0,
+    "max_steps": 0,
+    "tag": "lr3e-5"
+  },
+  "val_final_acc": 0.980078125,
+  "test": {
+    "acc": 0.9580779944289693,
+    "f1": 0.9434455447414951,
+    "auroc": 0.9973277909274876
+  }
+}

@@ -153,7 +153,7 @@ puis ouvrir http://127.0.0.1:7860 : dépôt d'une image, choix du modèle (stand
 
 Accuracy par graine (0, 1, 2) : centralisé 0,9344 / 0,9432 / 0,9403 ; IID 0,9681 / 0,9602 / 0,9670 ; non-IID 0,9589 / 0,9536 / 0,9568.
 
-Le fédéré dépasse le centralisé sur chaque graine, et le non-IID coûte environ 0,9 point face à l'IID. Ce résultat **n'établit pas** une supériorité du fédéré : le jeu de test provient d'un autre centre clinique, le moyennage a un effet régularisant, et l'optimisation centralisée est plus instable (la validation fluctue d'un round à l'autre). Ces explications sont des hypothèses non isolées expérimentalement.
+Le fédéré dépasse le centralisé sur chaque graine, et le non-IID coûte environ 0,9 point face à l'IID. Ce résultat **n'établit pas** une supériorité du fédéré : le jeu de test provient d'un autre centre clinique, le moyennage a un effet régularisant, et l'optimisation centralisée est plus instable (la validation fluctue d'un round à l'autre). Un contrôle centralisé (3 graines) montre qu'une partie de l'écart tient à l'optimisation : avec lr 3e-5, le centralisé passe de 0,9393 ± 0,0045 à **0,9512 ± 0,0070**, ce qui ramène l'écart à 0,5 point du non-IID et 1,4 point de l'IID. Avec 63 pas par round au lieu de l'époque complète, il atteint 0,9427 ± 0,0200 (variance trop grande pour conclure). La validation est d'environ 0,98 pour le centralisé (lr 1e-4 ou 3e-5) et le fédéré, alors que le test (autre cohorte) va de 0,93 à 0,97. Les JSON des runs de contrôle ont été recopiés du journal Colab (originaux non sauvegardés). Ces explications restent des hypothèses : un seul taux plus faible a été essayé.
 
 ### 7.3 Calibration (modèle fédéré non-IID)
 
